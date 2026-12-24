@@ -1,0 +1,110 @@
+body{background:#101524;color:#fff4d7;margin:0;overflow:hidden}#world{width:100vw;height:100dvh;display:block;image-rendering:pixelated;touch-action:none;cursor:grab}#loading{position:absolute;inset:0;display:grid;place-items:center}
+#world:active{cursor:grabbing}
+*{box-sizing:border-box}
+body,button{font:600 20px 'Pixelify Sans',monospace;color:#fff4d7}
+button{background:none;padding:0;border:none;cursor:pointer;min-height:44px;min-width:44px;display:grid;place-items:center}
+button:hover,button:focus-visible{color:#ffc348;background-color:#48597955}
+button:focus-visible{outline:2px solid #ffd087;outline-offset:-4px}
+button:active{transform:translateY(2px)}
+svg{width:22px;height:22px}
+header{position:absolute;top:max(24px,env(safe-area-inset-top));left:max(32px,env(safe-area-inset-left));right:max(32px,env(safe-area-inset-right));display:flex;gap:10px;pointer-events:none}
+header button{pointer-events:auto}
+#home{display:flex;gap:12px;margin-right:auto;font-size:28px;font-weight:700;color:#ffcc64;text-shadow:0 3px #100e20,2px 0 #100e20;letter-spacing:-1px}
+#home svg{width:36px;height:36px;filter:drop-shadow(0 3px #101524)}
+.panel{--p:4px;background:#0d1326e8;box-shadow:inset 0 0 0 2px #a6b3cc55;clip-path:polygon(0 var(--p),var(--p) var(--p),var(--p) 0,calc(100% - var(--p)) 0,calc(100% - var(--p)) var(--p),100% var(--p),100% calc(100% - var(--p)),calc(100% - var(--p)) calc(100% - var(--p)),calc(100% - var(--p)) 100%,var(--p) 100%,var(--p) calc(100% - var(--p)),0 calc(100% - var(--p)))}
+header .panel:hover{background:#293552}
+#help{font-size:26px}
+#sound{position:relative}
+#sound svg{width:26px;height:26px}
+#sound span{position:absolute;left:24px;top:21px;width:10px;height:2px;background:currentColor;transform:rotate(45deg)}
+#sound span:after{content:'';position:absolute;inset:0;background:inherit;transform:rotate(90deg)}
+#sound[aria-pressed=true] span{transform:none;height:8px;width:4px;top:18px}
+#sound[aria-pressed=true] span:after{transform:none;inset:-3px -6px -3px 7px}
+dialog{width:min(90vw,370px);color:#fff4d7;padding:22px 26px;border:none;background:#101524f7}
+#done{position:absolute;right:3px;top:3px;font-size:26px;pointer-events:auto}
+strong{color:#ffcb60;font-size:22px}
+p{font:16px/1.42 system-ui;margin:10px 0 0}
+dialog::backdrop{background:#060b19a8}
+@media(max-width:600px){header{left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));gap:6px;top:max(15px,env(safe-area-inset-top))}#home{font-size:22px;gap:7px}#home svg{width:28px}}
+
+#inspector{position:fixed;z-index:4;left:10px;top:80px;max-height:75vh;overflow:auto;background:#090c18f5;padding:14px;font:14px/2 monospace;width:min(300px,92vw)}
+#inspector label{display:flex;justify-content:space-between}
+#inspector summary{cursor:pointer}
+#inspector input[type=file]{width:68%}
+#swatches{display:grid;grid-template-columns:repeat(8,1fr);margin:8px 0}
+#swatches input{border:0;padding:0;background:none;width:100%;cursor:pointer}
+.compare #world,#reference{position:absolute;width:50vw;height:50dvh;top:25dvh;left:50vw;object-fit:contain}
+#reference{left:0}
+.compare header{display:none}
+.compare #inspector{top:10px}
+#guide{max-height:90dvh;overflow:auto}
+#how{display:block;margin-right:18px}
+.directory{
+  width:min(96vw,1040px);max-height:96dvh;padding:21px;
+  background:#101524fa;overflow:auto;overscroll-behavior:contain;
+}
+#closeMap{position:absolute;right:5px;top:6px;font-size:26px}
+.mapFrame{border:2px solid #485979;background:#151d32}
+.mapFrame svg{display:block;width:100%;height:auto;max-height:calc(96dvh - 160px)}
+.mapFrame text{
+  font:600 16px 'Pixelify Sans',monospace;text-anchor:middle;
+  fill:#fff4d7;paint-order:stroke;stroke:#101524;stroke-width:4px;
+}
+.mapFrame .portrait{display:none}
+@media(max-width:700px) and (orientation:portrait){
+  .directory{padding:15px;width:min(95vw,475px)}
+  .mapFrame .portrait{display:block}
+  .mapFrame .wide{display:none}
+  .mapFrame text{font-size:13px;stroke-width:3px}
+  .mapFrame text.north{text-anchor:start}
+  .mapFrame text.south{text-anchor:end}
+}
+@media(max-width:510px){
+  header{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));gap:4px}
+  #home{font-size:20px;gap:4px}
+  #home svg{width:25px}
+}
+@media(max-width:366px){
+  #home span{max-width:77px;text-align:left;line-height:17px;font-size:18px}
+  header{gap:2px}
+}
+@media(max-height:520px){
+  .directory{padding:12px}
+  .mapFrame svg{max-height:calc(96dvh - 112px)}
+}
+
+/* Thumb control on touch devices. Nested stepped silhouettes keep the
+   shadow, ring and cap crisp at the screen's native resolution. */
+#joystick{
+  --octagon:polygon(30% 0,70% 0,70% 5%,80% 5%,80% 10%,90% 10%,90% 20%,95% 20%,95% 30%,100% 30%,100% 70%,95% 70%,95% 80%,90% 80%,90% 90%,80% 90%,80% 95%,70% 95%,70% 100%,30% 100%,30% 95%,20% 95%,20% 90%,10% 90%,10% 80%,5% 80%,5% 70%,0 70%,0 30%,5% 30%,5% 20%,10% 20%,10% 10%,20% 10%,20% 5%,30% 5%);
+  position:fixed;display:none;place-items:center;
+  right:calc(24px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));
+  width:clamp(112px,30vmin,148px);aspect-ratio:1;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  filter:drop-shadow(0 3px #090c1899);
+}
+#joystick.touch{display:grid}
+@media(any-pointer:coarse){#joystick{display:grid}}
+#joystick:before,#joystick:after,.stick,.stick:before,.stick i{
+  content:'';position:absolute;clip-path:var(--octagon);pointer-events:none;
+}
+#joystick:before{inset:0;background:#b2c7da88}
+#joystick:after{inset:3px;background:#101524cc}
+.stick{inset:31%;z-index:1;background:#6d2830}
+.stick:before{inset:0 0 10%;background:#ffb85f}
+.stick i{inset:8% 8% 18%;background:linear-gradient(#ffe1a8 0 18%,#ffc348 18% 80%,#ed8f43 80%)}
+body:has(dialog[open]) #joystick,.compare #joystick{visibility:hidden}
+#guide small{font:11px system-ui;color:#b2c7da}.mapFrame{margin-top:12px}body{overscroll-behavior:none}
+
+/* Full-bleed screens can have a landscape cutout on either side. */
+@media(max-height:520px){
+  header{top:max(8px,env(safe-area-inset-top))}
+  #guide{width:min(90vw,565px);padding:15px 22px}
+  #guide p{margin-top:7px}
+}
+@media(max-width:350px){#guide{padding:15px}}
+dialog.panel{
+  max-width:calc(100vw - 16px - 2 * max(env(safe-area-inset-left),env(safe-area-inset-right)));
+  top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);
+  max-height:min(96dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px));
+}

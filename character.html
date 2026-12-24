@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Character studio · Christmas Lane</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./src/studio.css">
+</head>
+<body>
+  <canvas id="world" aria-label="Character preview"></canvas>
+  <main>
+    <header>
+      <a href="./" aria-label="Back to Christmas Lane"><svg width="20" height="20" viewBox="0 0 10 10" aria-hidden="true"><path fill="currentColor" d="M4 1h2v2H4v1h5v2H4v1h2v2H4V8H3V7H2V6H1V4h1V3h1V2h1z"/></svg> Christmas Lane</a>
+      <button id="reset">Reset</button>
+    </header>
+    <section id="stage" aria-label="Preview">
+      <span id="label"></span>
+      <span id="step"></span>
+    </section>
+    <aside>
+      <h1>Character studio</h1>
+      <fieldset>
+        <legend>Direction</legend>
+        <div id="directions">
+          <button data-dir="NE">NE</button>
+          <button data-dir="NW">NW</button>
+          <button data-dir="SE" aria-pressed="true">SE</button>
+          <button data-dir="SW">SW</button>
+        </div>
+      </fieldset>
+      <div class="setting">
+        <label for="speed">Speed <output id="rate" for="speed"></output></label>
+        <input id="speed" type="range" min="0" max="1.872" step=".001" value="1.872">
+      </div>
+      <div class="setting">
+        <label for="zoom">Zoom <output id="scale" for="zoom"></output></label>
+        <input id="zoom" type="range" min="1" max="5" step=".1" value="2.5">
+      </div>
+      <div class="tools">
+        <button id="light" aria-pressed="true">Shop light</button>
+        <button id="play">Pause</button>
+        <button id="next" aria-label="Step forward by one eighth of the cycle" title="Next pose"><svg width="20" height="20" viewBox="0 0 10 10" aria-hidden="true"><path fill="currentColor" d="M1 1h2v1h1v1h1v1h1v2H5v1H4v1H3v1H1zM7 1h2v8H7z"/></svg></button>
+      </div>
+    </aside>
+  </main>
+  <script type="module" src="./src/studio.js"></script>
+</body>
+</html>

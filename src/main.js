@@ -1,0 +1,117 @@
+import {bakeBounce} from './lights.js'
+import * as T from 'three'
+import {batch} from './kit'
+import {figures} from './figures'
+import {ends} from './ends'
+import {decor} from './decor'
+import {cats} from './cats'
+import {player} from './player'
+import {north} from './north'
+import {shells} from './blocks'
+import {shops} from './shops'
+import {street} from './street'
+import {pipeline} from './render'
+import {ui} from './ui'
+import {navigation,reduced} from './navigation'
+import {lighting,weather} from './effects'
+import {cutaway} from './foreground'
+import {drawColliders,blocked} from './collision'
+import {director,randomStream} from './director'
+
+const query=new URLSearchParams(location.search)
+const movie=query.get('director')==='1'
+const canvas=document.querySelector('#world'),pipe=pipeline(canvas,movie,query.get("format")==="reel")
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-7,7,4.375,-4.375,.1,90)
+scene.background=new T.Color('#151d32')
+const south=new T.Group(),opposite=new T.Group(),rows=[]
+const steam=shops(south),animate=figures(south)
+north(opposite)
+for(const [row,back] of [[south,false],[opposite,true]]){
+  shells(row,back)
+  const ground=new T.Group(),low=cutaway(row,back,ground)
+  street(ground,back)
+  rows.push({row,low})
+  for(const layer of [row,ground,low]){
+    batch(layer)
+    layer.traverse(o=>{if(o.userData.moving)o.traverse(part=>part.layers.set(1))})
+    if(back){
+      layer.position.set(11.59,0,21.55)
+      layer.rotation.y=Math.PI
+    }
+    scene.add(layer)
+    layer.updateMatrixWorld(true)
+    bakeBounce(layer)
+  }
+}
+const frameEnds=ends(scene)
+const festivities=[decor(south,false),decor(opposite,true)]
+const pose=player(scene),animals=cats(scene,movie),points=lighting(scene)
+const random=movie?randomStream(Number(query.get('seed')??1225)):Math.random
+const catOffset=movie?random()*.7:0,lightOffset=movie?random()*2:0
+const snow=weather(scene,random)
+const light=t=>points(t+lightOffset)
+const tabbies=(t,...args)=>animals(t+catOffset,...args)
+
+function showRow(side){
+  rows.forEach(({row,low},i)=>{
+    row.visible=side===2||side===i
+    low.visible=side===2||!row.visible
+  })
+}
+
+function actors(t,dt,state,reduce=false){
+  pose(t,dt,state,reduce)
+  tabbies(t,dt,state,reduce)
+}
+
+function render(t,state){
+  frameEnds(camera)
+  for(const update of festivities)update(t+lightOffset)
+  steam(t)
+  animate(t)
+  snow(t,state.x)
+  pipe.draw(scene,camera,light(t),state,showRow)
+  document.querySelector('#loading')?.remove()
+}
+
+if(movie){
+  canvas.style.cursor='none'
+  window.onresize=pipe.resize
+  director(canvas,camera,actors,render,query.get('capture')==='1')
+}else{
+  const controls=navigation(canvas,camera),overlay=ui(controls.reset,controls.turn)
+  const inspect=query.has('debug')
+  let debug,showBounds=inspect,last=0,t=0
+  if(inspect){
+    import('./debug').then(m=>debug=m.inspect(pipe,canvas))
+    window.addEventListener('keydown',e=>{
+      if(e.code==='KeyC'){showBounds=!showBounds;if(!showBounds)drawColliders(null)}
+    })
+    window.walkDebug={state:controls.state,camera,blocked,pipe}
+  }
+  let dirty=true,lastZoom=0
+  window.onresize=()=>{pipe.resize();dirty=true}
+  reduced.onchange=()=>dirty=true
+  for(const event of ['keydown','pointerdown','pointerup','wheel','click','input','change'])
+    window.addEventListener(event,()=>dirty=true)
+  const lastView=new T.Matrix4()
+  function draw(ms){
+    requestAnimationFrame(draw)
+    const dt=Math.min(.075,(ms-last)*.001)
+    last=ms
+    if(!reduced.matches)t+=dt
+    const state=controls.update(dt)
+    camera.updateMatrixWorld()
+    if(reduced.matches&&!dirty&&!debug&&!state.dx&&!state.dz&&
+      lastView.equals(camera.matrixWorld)&&state.zoom===lastZoom)return
+    dirty=false
+    lastZoom=state.zoom
+    lastView.copy(camera.matrixWorld)
+    actors(t,dt,state,reduced.matches)
+    overlay(state)
+    render(t,state)
+    if(showBounds)drawColliders(camera,state)
+    debug?.(ms)
+  }
+  draw(0)
+}
