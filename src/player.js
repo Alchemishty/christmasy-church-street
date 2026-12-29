@@ -346,7 +346,7 @@ export function player(scene){
       elbow.rotation.x+=1.05*hello
       elbow.rotation.z+=hello*(.33+.37*sin((story-25.65)*8.1))
     }
-    light(state)
+    light(state.photo?{x,y,z}:state)
 
     for(const leg of legs){
       const lead=leg.side<0

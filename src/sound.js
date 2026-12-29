@@ -39,8 +39,8 @@ export async function score(seconds){
 }
 
 export function music(button){
-  let ctx, output, timer, beat, next, enabled=false
-  button.setAttribute('aria-pressed','false')
+  let ctx, output, timer, beat, next, enabled=true
+  button.setAttribute('aria-pressed','true')
 
   function schedule(){
     const now=ctx.currentTime
@@ -52,15 +52,25 @@ export function music(button){
     }
   }
 
-  function play(){
-    ctx??=new AudioContext()
-    ctx.resume()
+  function start(){
+    if(!enabled||document.hidden||output||ctx.state!=='running')return
     output=ctx.createGain()
     output.connect(ctx.destination)
     beat=0
     next=ctx.currentTime+.035
     schedule()
     timer=setInterval(schedule,120)
+  }
+
+  // Autoplay is browser-controlled. Keep the score at beat zero until unlocked.
+  function play(){
+    if(!enabled||document.hidden||!window.AudioContext)return
+    if(!ctx){
+      try{ctx=new AudioContext()}catch{return}
+      ctx.addEventListener('statechange',start)
+    }
+    if(ctx.state==='running')start()
+    else ctx.resume().catch(()=>{})
   }
 
   function stop(){
@@ -72,16 +82,19 @@ export function music(button){
     setTimeout(()=>bus.disconnect(),180)
   }
 
+  function unlock(event){
+    if(!event.isTrusted||button.contains(event.target)||ctx?.state==='running')return
+    play()
+  }
+  for(const type of ['pointerdown','touchend','keydown','click'])
+    document.addEventListener(type,unlock,{capture:true,passive:true})
+  play()
+
   button.addEventListener('click',()=>{
     enabled=!enabled
     if(enabled)play()
     else stop()
     button.setAttribute('aria-pressed',String(enabled))
-  })
-  document.addEventListener('chime',()=>{
-    if(!output)return
-    note(ctx,output,86,ctx.currentTime,.055)
-    note(ctx,output,91,ctx.currentTime+.11,.042)
   })
   document.addEventListener('visibilitychange',()=>{
     if(!enabled)return

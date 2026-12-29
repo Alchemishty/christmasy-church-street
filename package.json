@@ -3,10 +3,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build --base=./",
+    "build": "vite build",
     "test": "node src/collision.test.mjs && node src/cutaway-ownership.test.mjs && node src/satchel.test.mjs && node src/foot.test.mjs && node tools/turns.mjs && node tools/check.mjs",
     "golden": "node tools/check.mjs --update",
-    "film": "bash tools/film.sh"
+    "film": "bash tools/film.sh",
+    "photos": "node shots/render.mjs shots/portfolio.json artifacts/photos",
+    "test:static": "node tools/static.mjs"
   },
   "dependencies": {
     "@fontsource/pixelify-sans": "^5.3.1",
@@ -15,8 +17,8 @@
   },
   "name": "christmasy-church-street",
   "devDependencies": {
+    "esbuild": "0.28.2",
     "playwright": "1.66.0",
-    "pngjs": "7.0.0",
-    "esbuild": "0.28.2"
+    "pngjs": "7.0.0"
   }
 }

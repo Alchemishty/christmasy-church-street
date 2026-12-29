@@ -41,3 +41,6 @@ frames/
 /refs/
 /screenshots/
 /stroll/
+!public/*.webp
+!public/*.png
+!public/icons/*.png

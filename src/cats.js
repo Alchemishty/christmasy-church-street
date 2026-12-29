@@ -76,10 +76,17 @@ function companion(scene,x,z,tux){
   // Warm reflected wood below a ring lamp, with cool sky fill.
   light({x,z:tux?18:4})
   let interest=0
-  return (t,dt,state,reduce)=>{
-    const dx=state.x-x,dz=state.z-z
-    root.visible=Math.abs(dx)<23
+  return (t,dt,state,reduce,pose)=>{
+    const dx=state.x-(pose?.x??x),dz=state.z-(pose?.z??z)
+    root.visible=state.photo?pose!==null:Math.abs(dx)<23
     if(!root.visible)return
+    if(state.photo){
+      t=pose?.time??t
+      interest=0
+      body.position.y=pose?.y??.477
+      body.position.z=pose?.z??z
+      light(pose?.x!=null&&pose.z!=null?pose:{x,z:tux?18:4})
+    }
     if(reduce)t=0
     interest+=((!reduce&&!tux&&Math.hypot(dx,dz)<2.8?1:0)-interest)*(1-Math.exp(-5*dt))
     const clock=t*(tux?.55:1),u=clock%17
@@ -87,8 +94,8 @@ function companion(scene,x,z,tux){
     const groom=interval(u,2,4,.32)*(1-interest)
     const stride=interval(u,5,8.5,.38),travel=interval(u,5.3,8.2,1.2)
     const yaw=base+.86+stride*(.7-PI*smooth((u-6.48)/.53))
-    body.position.x=x+(tux?-1:1)*.201*travel
-    body.rotation.y=yaw
+    body.position.x=pose?.x??x+(tux?-1:1)*.201*travel
+    body.rotation.y=pose?.facing??yaw
     const a=(u-5.3)*PI*2/.62
     const bounce=stride*.02*cos(2*a)+.009*sin(3*clock)
     spine.position.y=.224+bounce-nap*.073
@@ -115,7 +122,7 @@ export function cats(scene,movie=false){
   const saffron=companion(scene,2.87,7.42,false)
   const pepper=companion(scene,movie?19.25:-11.28,13.68,true)
   return (t,dt,state,reduce)=>{
-    saffron(t,dt,state,reduce)
-    pepper(t,dt,state,reduce)
+    saffron(t,dt,state,reduce,state.cats?.[0])
+    pepper(t,dt,state,reduce,state.cats?.[1])
   }
 }

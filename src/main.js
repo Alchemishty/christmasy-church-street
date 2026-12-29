@@ -19,7 +19,8 @@ import {drawColliders,blocked} from './collision'
 import {director,randomStream} from './director'
 
 const query=new URLSearchParams(location.search)
-const movie=query.get('director')==='1'
+const movie=__CAPTURE_TOOLS__&&query.get('director')==='1'
+const photo=__CAPTURE_TOOLS__&&!movie&&query.get("photo")==="1"
 const canvas=document.querySelector('#world'),pipe=pipeline(canvas,movie,query.get("format")==="reel")
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-7,7,4.375,-4.375,.1,90)
 scene.background=new T.Color('#151d32')
@@ -69,18 +70,20 @@ function render(t,state){
   for(const update of festivities)update(t+lightOffset)
   steam(t)
   animate(t)
-  snow(t,state.x)
+  snow(t,state.photo?state.cx:state.x,state.random)
   pipe.draw(scene,camera,light(t),state,showRow)
-  document.querySelector('#loading')?.remove()
+  if(movie)document.querySelector('#loading')?.remove()
 }
 
 if(movie){
   canvas.style.cursor='none'
   window.onresize=pipe.resize
   director(canvas,camera,actors,render,query.get('capture')==='1')
+}else if(photo){
+  import('./photo').then(({studio})=>studio({canvas,camera,scene,pipe,actors,render,randomStream}))
 }else{
   const controls=navigation(canvas,camera),overlay=ui(controls.reset,controls.turn)
-  const inspect=query.has('debug')
+  const inspect=__CAPTURE_TOOLS__&&query.has('debug')
   let debug,showBounds=inspect,last=0,t=0
   if(inspect){
     import('./debug').then(m=>debug=m.inspect(pipe,canvas))
@@ -90,6 +93,18 @@ if(movie){
     window.walkDebug={state:controls.state,camera,blocked,pipe}
   }
   let dirty=true,lastZoom=0
+  async function prepare(){
+    document.body.classList.add('preparing')
+    const fonts=[600,700].map(weight=>document.fonts.load(weight+' 20px "Pixelify Sans"'))
+    await Promise.race([Promise.allSettled(fonts),new Promise(resolve=>setTimeout(resolve,3000))])
+    if(!document.fonts.check('700 20px "Pixelify Sans"')||!document.fonts.check('600 20px "Pixelify Sans"'))
+      document.body.classList.add('fixed-type')
+    draw(0)
+    document.body.classList.remove('preparing')
+    const loading=document.getElementById('loading')
+    if(reduced.matches)loading.remove()
+    else loading.animate([{opacity:1},{opacity:0}],{duration:220}).onfinish=()=>loading.remove()
+  }
   window.onresize=()=>{pipe.resize();dirty=true}
   reduced.onchange=()=>dirty=true
   for(const event of ['keydown','pointerdown','pointerup','wheel','click','input','change'])
@@ -113,5 +128,5 @@ if(movie){
     if(showBounds)drawColliders(camera,state)
     debug?.(ms)
   }
-  draw(0)
+  prepare()
 }

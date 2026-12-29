@@ -1,0 +1,31 @@
+/* Scene references: spruce and ribbons in decor.js, lit shop windows in shops.js.
+   The lighter edge is for input and focus boundaries on dark surfaces. */
+:root {
+  color-scheme: dark;
+  --pine: #1a3931;
+  --leaf: #395646;
+  --berry: #84142c;
+  --ribbon: #c5232c;
+  --cream: #fff4d7;
+  --amber: #ffbd68;
+  --gold: #f6ab51;
+  --deep: #0d1c18;
+  --branch: #234538;
+  --moss: #2f5040;
+  --mist: #dfdfc6;
+  --edge: #91a28a;
+  --holly: #a62030;
+  --glint: #ffe1a8;
+  --clay: #b96638;
+  --walnut: #503626;
+  --oak: #594533;
+  --path: #655445;
+  --night: #0d1c18a8;
+  --shade: #0d1c1899;
+  --track: #1a3931da;
+  --rim: #fff4d799;
+  --toplight: #fff4d744;
+  --focus: var(--amber);
+  --key: inset 0 0 0 2px var(--edge), inset 0 -5px var(--deep);
+  --primary: inset 0 0 0 2px var(--deep), inset 0 -6px var(--berry), inset 0 4px var(--toplight);
+}
