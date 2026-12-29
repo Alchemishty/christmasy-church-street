@@ -67,6 +67,7 @@ async function suite(url){
     }
    }else{
     await page.goto(url+'?debug=1&detail=full',{waitUntil:'networkidle'})
+    await page.locator('#loading').waitFor({state:'detached'})
     await page.locator('#inspector').evaluate(e=>e.hidden=true)
     await page.keyboard.press('c')
     const shots={

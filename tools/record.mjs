@@ -4,7 +4,9 @@ import {chromium} from 'playwright'
 import {flags} from './graphics.mjs'
 
 const comparison=process.argv[2]==='comparison'
-const out='artifacts/'+(comparison?'comparison':'cinematic')
+const reel=process.argv[2]==='reel'
+const sample=process.argv[2]==='sample'
+const out='artifacts/'+(comparison?'comparison':reel?'reel':sample?'sample':'cinematic')
 mkdirSync(out+'/frames',{recursive:true})
 const server=await createServer({server:{port:0,host:'127.0.0.1',hmr:false,watch:null}})
 const browser=await chromium.launch({args:flags})
@@ -16,8 +18,8 @@ try{
  page.on('requestfailed',r=>errors.push(r.url()))
  page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
  page.on('console',e=>{if(e.type()==='error'||e.text().includes('GL_INVALID'))errors.push(e.text())})
- await page.goto(server.resolvedUrls.local[0]+'?director=1&capture=1&seed=1225',{waitUntil:'networkidle'})
- const count=await page.evaluate(async edit=>{
+ await page.goto(server.resolvedUrls.local[0]+'?director=1&capture=1&seed=1225'+(reel?'&format=reel':''),{waitUntil:'networkidle'})
+ const count=sample?30:await page.evaluate(async edit=>{
    if(edit)director.setLens((await import('/tools/montage.js')).lens)
    return edit?998:Math.round(director.duration*30)
  },comparison)

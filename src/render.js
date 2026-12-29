@@ -266,6 +266,9 @@ export function pipeline(canvas,director=false,portrait=false){
     // Crop the final partial pixel instead of stretching every texel.
     canvas.style.width=w*scale+'px'
     canvas.style.height=h*scale+'px'
+    size(w,h)
+  }
+  function size(w,h){
     renderer.setSize(w,h,false)
     rt.setSize(w,h)
     cache.setSize(w,h)
@@ -273,7 +276,26 @@ export function pipeline(canvas,director=false,portrait=false){
     uniforms.stepUV.value.set(1/w,1/h)
   }
   resize()
-  return {settings,resize,palette,setPalette(){uniforms.lut.value.dispose();uniforms.lut.value=lookup(palette,true)},
+  // Only the photography rig reads this mask. Untouched depth marks a
+  // missing surface even when foreground snowfall disguises the void.
+  let depthMask
+  function emptyPixels(){
+    const quad=post.children[0],original=quad.material
+    if(!depthMask)depthMask=new T.ShaderMaterial({
+      uniforms:{zMap:uniforms.zMap},vertexShader:original.vertexShader,
+      fragmentShader:'varying vec2 v;uniform highp sampler2D zMap;void main(){gl_FragColor=vec4(step(1.,texture2D(zMap,v).r));}'
+    })
+    quad.material=depthMask
+    renderer.render(post,cam)
+    const data=new Uint8Array(rt.width*rt.height*4)
+    gl.readPixels(0,0,rt.width,rt.height,gl.RGBA,gl.UNSIGNED_BYTE,data)
+    quad.material=original
+    renderer.render(post,cam)
+    let count=0
+    for(let i=0;i<data.length;i+=4)if(data[i])count++
+    return count
+  }
+  return {emptyPixels,settings,resize,size,palette,setPalette(){uniforms.lut.value.dispose();uniforms.lut.value=lookup(palette,true)},
     draw(scene,camera,lights,state,showRow){
       // At grazing angles both cutaways are rendered at the SAME camera
       // transform. Mix their lit colour before the palette, never their depth.
@@ -297,6 +319,7 @@ export function pipeline(canvas,director=false,portrait=false){
       showRow?.(turn===1?1:0)
       camera.updateMatrixWorld()
       uniforms.playerHead.value.set(state.x,state.y+1.8,state.z).project(camera).multiplyScalar(.5).addScalar(.5)
+      if(state.photo)uniforms.playerHead.value.set(-2,-2,-2)
       uniforms.halo.value.set(-3,2.8,3.6).project(camera).multiplyScalar(.5).addScalar(.5)
       uniforms.tree.value.set(3.6,1.48,1.3).project(camera).multiplyScalar(.5).addScalar(.5)
       uniforms.pitch.value=(camera.top-camera.bottom)/rt.height
@@ -305,7 +328,7 @@ export function pipeline(canvas,director=false,portrait=false){
       uniforms.sources.value=lights.positions
       uniforms.unproject.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
       view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
-      if(blend||!previous.equals(view)){
+      if(state.photo||blend||!previous.equals(view)){
         cull(scene,camera)
         previous.copy(view)
         valid=false

@@ -3,11 +3,17 @@ set -euo pipefail
 encode=(-r 30 -c:v libx264 -crf 14 -preset veryfast -threads 6 -g 60 -maxrate 32M -bufsize 64M
  -pix_fmt yuv420p -profile:v high -level 4.1 -colorspace bt709 -color_primaries bt709 -color_trc bt709
  -ac 2 -c:a aac -b:a 256k -movflags +faststart)
-if [[ ${1:-cinematic} == cinematic ]]; then
- node tools/record.mjs
- cd artifacts/cinematic
+mode=${1:-cinematic}
+if [[ "$mode" == cinematic || "$mode" == sample || "$mode" == reel ]]; then
+ node tools/record.mjs "$mode"
+ size=1920:1080
+ if [[ "$mode" == reel ]]; then
+  size=1080:1920
+  python3 src/reel-cover.py artifacts/reel
+ fi
+ cd "artifacts/$mode"
  ffmpeg -v error -y -framerate 30 -i frames/%04d.png -f f32le -ar 48000 -ac 1 -i theme.f32 \
-  -frames:v "$(cat count.txt)" -vf scale=1920:1080:flags=neighbor:out_color_matrix=bt709,setsar=1 -af volume=13dB "${encode[@]}" cinematic.mp4
+  -frames:v "$(cat count.txt)" -vf "scale=$size:flags=neighbor:out_color_matrix=bt709,setsar=1" -af volume=13dB -shortest "${encode[@]}" "$mode.mp4"
  exit
 fi
 if [[ $1 != comparison || ! -f media/crossing-at-the-pavilion.mp4 ]]; then

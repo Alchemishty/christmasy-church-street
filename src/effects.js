@@ -3,12 +3,15 @@ import * as T from 'three'
 export function weather(scene,random=Math.random){
   const dustCount=45, snowCount=1650
   const n=dustCount+snowCount,pos=new Float32Array(n*3),phase=new Float32Array(n)
-  for(let i=0;i<n;i++){
-    const dust=i<dustCount
-    pos.set(dust?[random()*4-1,random()*3,.1+random()*1.6]:
-      [random()*34-14,random()*14,.4+random()*18],3*i)
-    phase[i]=(dust?-1:1)*random()
+  function populate(random){
+    for(let i=0;i<n;i++){
+      const dust=i<dustCount
+      pos.set(dust?[random()*4-1,random()*3,.1+random()*1.6]:
+        [random()*34-14,random()*14,.4+random()*18],3*i)
+      phase[i]=(dust?-1:1)*random()
+    }
   }
+  populate(random)
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.BufferAttribute(pos,3))
   geo.setAttribute('phase',new T.BufferAttribute(phase,1))
@@ -61,7 +64,15 @@ export function weather(scene,random=Math.random){
   particles.frustumCulled=false
   particles.layers.set(1)
   scene.add(particles)
-  return (t,x)=>{time.value=t;focus.value=x}
+  return (t,x,reseed)=>{
+    if(reseed){
+      populate(reseed)
+      geo.attributes.position.needsUpdate=true
+      geo.attributes.phase.needsUpdate=true
+    }
+    time.value=t
+    focus.value=x
+  }
 }
 
 export function lighting(scene){

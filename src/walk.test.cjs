@@ -34,6 +34,7 @@ fs.mkdirSync(dir,{recursive:true})
     }
   })
   await p.goto(url+'?debug=1',{waitUntil:'networkidle'})
+  await p.locator('#loading').waitFor({state:'detached'})
   const tick=(n=1,ms=50)=>p.evaluate(([n,ms])=>advance(n,ms),[n,ms])
   const state=()=>p.evaluate(()=>({...walkDebug.state}))
   const capture=async label=>{
