@@ -129,4 +129,9 @@ if(movie){
     debug?.(ms)
   }
   prepare()
+  const visit=import.meta.env.VITE_VISIT_URL
+  if(!__CAPTURE_TOOLS__ && visit && location.origin===import.meta.env.VITE_SITE_ORIGIN &&
+     !['debug','photo','director'].some(key=>query.has(key))){
+    fetch(visit,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'}).catch(()=>{})
+  }
 }

@@ -10,9 +10,10 @@ const site='https://example.invalid/christmasy-church-street/'
 const types={'.webp':'image/webp','.css':'text/css','.js':'text/javascript','.html':'text/html','.woff2':'font/woff2','.woff':'font/woff','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'}
 const browser=await chromium.launch({args:flags})
 try{
-  {
+  for(const visit of ['','https://counter.invalid/visit/']){
     process.env.VITE_SITE_URL=site
-    const outDir='artifacts/static/default'
+    process.env.VITE_VISIT_URL=visit
+    const outDir='artifacts/static/'+(visit?'enabled':'default')
     await build({logLevel:'error',build:{outDir}})
     const page=await browser.newPage()
     const requests=[],errors=[]
@@ -39,7 +40,7 @@ try{
     assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),site)
     assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'),site+'street.png')
     assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0)
-    assert.deepEqual(requests,[])
+    assert.deepEqual(requests,visit?[[visit,undefined,undefined]]:[])
     assert.deepEqual(errors,[])
     await page.close()
     console.log('Static subpath and controls passed, page-view requests:',requests.length)

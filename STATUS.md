@@ -11,4 +11,4 @@ Generated frames, video masters, drafts, intermediate encodes, historical proofs
 
 ## Hosting
 
-The static deployment uses the manual GitHub Pages workflow described in [the README](README.md). The site runs without a backend. Old seasonal links are retired.
+The static deployment uses the manual GitHub Pages workflow described in [the README](README.md). The walk runs independently of the optional page-view request. The static browser test checks that blocking this request leaves the controls usable. Old seasonal links are retired.
