@@ -1,8 +1,8 @@
-# Christmasy Church Street · 29 December 2026
+# Christmasy Church Street · 30 December 2026
 
 The static build contains the walk, map, music and help. Removed the seasonal UI, endpoints, identities, counters, moderation and deployment services from the workspace. Wrapped parcels in the scenery are decorative. The original tree geometry, walking pace, lighting and music remain. Gated photography, debugging and the director behind the development server. Retained the character studio, seeded photo library, film timeline, sound generation and horizontal and vertical export tools.
 
-Generated frames, video masters, drafts, intermediate encodes, historical proofs and duplicate previews were cleared from the local work and export folders. The GitHub release `films` still contains two historical edits. The comparison edit uses the original master. Keep the release when changing hosting.
+Generated frames, video masters, drafts, intermediate encodes, historical proofs and duplicate previews were cleared from the local work and export folders. The old film release and its tag were removed. The photo and film tools remain available for future captures.
 
 ## Verification
 
